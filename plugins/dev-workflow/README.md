@@ -1,0 +1,30 @@
+# dev-workflow
+
+An issue-to-PR delivery loop for GitHub repos with one maintainer and their agents, packaged so any repo can opt in.
+
+## The loop
+
+Every change, however small, gets a GitHub issue, a branch in its own worktree, and a passing gate (`make check` by convention). Then the branch is polished, the work is logged in `docs/project_notes/issues.md`, and a PR that references the issue goes up for review. PRs merge with merge commits only, and `main` takes no direct pushes, agents included. [`docs/merge-policy.md`](docs/merge-policy.md) explains why.
+
+| Skill | Invoked by | Does |
+|---|---|---|
+| `/dev-workflow:adopt` | you only | Sets a repo up, or refreshes one: managed CLAUDE.md block, `.claude/settings.json`, `docs/project_notes/`, and GitHub merge settings plus the `Protect main` ruleset |
+| `/dev-workflow:deliver` | you or Claude | Runs one change through the loop, or resumes one in flight |
+| `/dev-workflow:polish-branch` | you or Claude | Runs `/simplify`, then squashes the branch into logical commits |
+
+## Adopting a repo
+
+With the `bhendo` marketplace registered (see the [marketplace README](../../README.md)), in the repo:
+
+```sh
+claude plugin install dev-workflow@bhendo --scope project
+```
+
+Start a session there and run `/dev-workflow:adopt`. It surveys the repo, shows a plan, and asks before changing GitHub settings. For an existing repo, the adoption itself goes through an issue and a PR.
+
+Adoption commits `.claude/settings.json` with the marketplace and `enabledPlugins`, so the plugin is on only in repos that adopt it. On a new machine, a clone still needs the `claude plugin install` line above: enabling a plugin in project settings doesn't install it.
+
+## What lives where
+
+- **In the plugin:** the skills, the merge policy, the scripts, and the CLAUDE.md block template
+- **In each repo:** a copy of the CLAUDE.md block between `<!-- dev-workflow:begin -->` and `<!-- dev-workflow:end -->` markers, followed by the repo's own `## Workflow Specifics` (its gate, worktree and build caveats). The block is copied rather than referenced because cloud sessions don't load plugins from a repo's marketplaces, so the rules have to be in CLAUDE.md itself. Re-run `/dev-workflow:adopt` to refresh the block after it changes here

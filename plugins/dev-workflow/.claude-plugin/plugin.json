@@ -1,0 +1,17 @@
+{
+  "name": "dev-workflow",
+  "description": "An issue-to-PR delivery loop for GitHub repos with one maintainer and their agents: every change gets an issue, a worktree branch, a passing gate, a work-log entry and a PR merged with a merge commit. /dev-workflow:adopt sets a repo up (CLAUDE.md block, project settings, project notes, GitHub merge policy); /dev-workflow:deliver runs each change; /dev-workflow:polish-branch simplifies and squashes a branch before its PR.",
+  "author": {
+    "name": "Brian Henderson"
+  },
+  "repository": "https://github.com/bhendo/claude-plugins",
+  "license": "MIT",
+  "keywords": [
+    "workflow",
+    "git",
+    "github",
+    "pull-requests",
+    "worktrees"
+  ],
+  "homepage": "https://github.com/bhendo/claude-plugins/tree/main/plugins/dev-workflow"
+}
