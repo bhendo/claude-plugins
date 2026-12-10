@@ -1,0 +1,16 @@
+{
+  "name": "copy-as-html",
+  "description": "Puts tables, lists and other formatted content on the macOS clipboard as HTML, so they paste into rich-text editors (Plate.js, Google Docs, Notion, Confluence, mail) with their structure instead of as markdown pipes or tab-separated text.",
+  "author": {
+    "name": "Brian Henderson"
+  },
+  "repository": "https://github.com/bhendo/claude-plugins",
+  "license": "MIT",
+  "keywords": [
+    "clipboard",
+    "html",
+    "macos",
+    "rich-text"
+  ],
+  "homepage": "https://github.com/bhendo/claude-plugins/tree/main/plugins/copy-as-html"
+}

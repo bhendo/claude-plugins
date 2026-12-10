@@ -5,6 +5,7 @@ A personal Claude Code plugin marketplace, `bhendo`.
 | Plugin | What it does |
 |---|---|
 | [dev-workflow](plugins/dev-workflow) | An issue-to-PR delivery loop for GitHub repos: `/dev-workflow:adopt` sets a repo up, `/dev-workflow:deliver` runs each change through it |
+| [copy-as-html](plugins/copy-as-html) | Puts tables and other formatted content on the macOS clipboard as HTML, so they paste into rich-text editors with their structure |
 
 ## Install
 
@@ -19,6 +20,8 @@ Then install a plugin where you want it. For one repo only:
 ```sh
 claude plugin install <plugin>@bhendo --scope project
 ```
+
+For every session on the machine, leave out `--scope project`.
 
 ## Updates
 
