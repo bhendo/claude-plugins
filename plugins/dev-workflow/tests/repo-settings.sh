@@ -13,6 +13,8 @@ cat >"$work/bin/gh" <<'EOF'
 #!/usr/bin/env bash
 # Fake `gh api` for repo o/r, ruleset id 7. Reads and writes $FIX/*.json and
 # logs each write to $FIX/calls. $FIX/refuse makes rulesets answer HTTP 403.
+# $FIX/lag holds N: the next N reads of the repo after a PATCH return the old
+# settings, as GitHub's API can for a few seconds.
 set -euo pipefail
 [[ $1 == api ]] || { echo "fake gh: unsupported: $*" >&2; exit 1; }
 shift
@@ -30,10 +32,18 @@ if [[ $path == repos/o/r/rulesets* && -f $FIX/refuse ]]; then
   exit 1
 fi
 case $method:$path in
-  GET:repos/o/r) file=repo ;;
+  GET:repos/o/r)
+    file=repo
+    stale=$(cat "$FIX/stale" 2>/dev/null || echo 0)
+    if ((stale > 0)); then
+      echo $((stale - 1)) >"$FIX/stale"
+      file=repo.old
+    fi ;;
   GET:repos/o/r/rulesets) file=rulesets ;;
   GET:repos/o/r/rulesets/7) file=ruleset ;;
   PATCH:repos/o/r)
+    cp "$FIX/repo.json" "$FIX/repo.old.json"
+    if [[ -f $FIX/lag ]]; then cp "$FIX/lag" "$FIX/stale"; fi
     jq -s '.[0] * .[1]' "$FIX/repo.json" - >"$FIX/next" && mv "$FIX/next" "$FIX/repo.json" ;;
   POST:repos/o/r/rulesets)
     jq '. + {id: 7}' >"$FIX/ruleset.json"
@@ -50,6 +60,7 @@ jq -r "$filter" "$FIX/$file.json"
 EOF
 chmod +x "$work/bin/gh"
 export PATH="$work/bin:$PATH"
+export REPO_SETTINGS_DELAY=0
 cd "$work"
 
 fail() { echo "FAIL: $*" >&2; exit 1; }
@@ -120,6 +131,19 @@ run --apply o/r
 run --check o/r
 [[ $status == 0 ]] || fail "new repo after apply still drifts: $out"
 pass "apply on new repo patches settings, creates ruleset, then checks clean"
+
+fixture "$DEFAULT_REPO" none
+echo 2 >"$FIX/lag"
+run --apply o/r
+[[ $status == 0 ]] || fail "apply with stale reads: exit $status: $out"
+grep -q 'waiting for GitHub' <<<"$out" || fail "apply with stale reads didn't wait: $out"
+fixture "$DEFAULT_REPO" none
+echo 2 >"$FIX/lag"
+export REPO_SETTINGS_TRIES=1
+run --apply o/r
+unset REPO_SETTINGS_TRIES
+[[ $status == 1 ]] || fail "stale reads with one try should still drift: exit $status: $out"
+pass "apply waits for GitHub to show its writes"
 
 fixture "$COMPLIANT_REPO" "$BAD_RULESET"
 run --apply o/r
