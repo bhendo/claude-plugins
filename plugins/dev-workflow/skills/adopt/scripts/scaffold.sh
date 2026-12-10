@@ -39,10 +39,12 @@ cd "$root"
 echo "$root"
 
 # Project settings: register the marketplace and enable the plugin here only.
+# enabledPlugins comes first because Claude Code writes the keys in that order:
+# written the other way round, `claude plugin install` rewrites the file.
 settings=.claude/settings.json
 want=$(jq -n --arg m "$MARKETPLACE" --arg r "$MARKETPLACE_REPO" --arg p "$PLUGIN@$MARKETPLACE" '{
-  extraKnownMarketplaces: {($m): {source: {source: "github", repo: $r}, autoUpdate: true}},
-  enabledPlugins: {($p): true}
+  enabledPlugins: {($p): true},
+  extraKnownMarketplaces: {($m): {source: {source: "github", repo: $r}, autoUpdate: true}}
 }')
 if [[ -f $settings ]]; then
   merged=$(jq --argjson want "$want" '. * $want' "$settings") || die "$settings is not valid JSON"

@@ -73,4 +73,7 @@ GitHub's free plan refuses rulesets on private repos (HTTP 403). Never change a 
 ## 7. Finish
 
 - Existing repo: finish the loop from `/dev-workflow:deliver` (gate, project notes, polish, PR)
-- Report what changed in the repo, what changed on GitHub, and anything left for the user. Remind them the plugin loads in this repo only after a one-time install on each machine: `claude plugin install dev-workflow@bhendo --scope project`. Cloud sessions don't load it; the CLAUDE.md block carries the rules there
+- Report what changed in the repo, what changed on GitHub, and anything left for the user. Remind them the plugin loads in this repo only once it's installed on each machine, in two steps. The settings declare the marketplace but don't add it, and the install fails with "not found in marketplace" until it's added:
+  - once per machine: `claude plugin marketplace add bhendo/claude-plugins`
+  - once per repo on each machine: `claude plugin install dev-workflow@bhendo --scope project`
+- Cloud sessions don't load the plugin; the CLAUDE.md block carries the rules there
