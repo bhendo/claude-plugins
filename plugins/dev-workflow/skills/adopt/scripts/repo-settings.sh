@@ -5,7 +5,7 @@
 #
 # usage: repo-settings.sh [--check | --apply] [REPO_ROOT | OWNER/REPO]
 #   --check  report drift and exit 1 if there is any (the default)
-#   --apply  fix only what drifted, then check again
+#   --apply  fix only what drifted, then check once GitHub shows the change
 set -euo pipefail
 
 RULESET='Protect main'
@@ -135,10 +135,11 @@ check() {
 }
 
 apply() {
-  local id
+  local id wrote=0 tries=${REPO_SETTINGS_TRIES:-5}
   if [[ -n $(repo_drift) ]]; then
     gh api -X PATCH "repos/$repo" --input - <<<"$WANT_REPO" >/dev/null
     echo "updated the merge settings"
+    wrote=1
   fi
 
   id=$(ruleset_id) || { refused_hint >&2; die "can't read rulesets for $repo"; }
@@ -146,9 +147,20 @@ apply() {
     gh api -X POST "repos/$repo/rulesets" --input - <<<"$WANT_RULESET" >/dev/null ||
       { refused_hint >&2; die "GitHub refused the ruleset"; }
     echo "created ruleset \"$RULESET\""
+    wrote=1
   elif [[ -n $(ruleset_drift "$id") ]]; then
     gh api -X PUT "repos/$repo/rulesets/$id" --input - <<<"$WANT_RULESET" >/dev/null
     echo "replaced ruleset \"$RULESET\""
+    wrote=1
+  fi
+
+  # GitHub's API can serve the old values for a few seconds after a write,
+  # so give it time to catch up before reporting drift.
+  if ((wrote)); then
+    while ((--tries > 0)) && ! check >/dev/null; do
+      echo "waiting for GitHub to show the change"
+      sleep "${REPO_SETTINGS_DELAY:-2}"
+    done
   fi
   check
 }
