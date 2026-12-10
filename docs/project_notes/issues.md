@@ -4,6 +4,13 @@ Entry format: `### YYYY-MM-DD - #<issue>: <title>`, then **Status**, **Descripti
 
 ## Entries
 
+### 2026-12-10 - #4: Installing in an adopted repo fails until the marketplace is added, and rewrites settings.json
+
+- **Status**: Completed on branch `bug/4-install-needs-marketplace` (PR pending review)
+- **Description**: The adopt reminder and the plugin README give both install steps (add the marketplace once per machine, then install per repo). The scaffold writes `.claude/settings.json` in Claude Code's key order, as does this repo's own file
+- **URL**: https://github.com/bhendo/claude-plugins/issues/4
+- **Notes**: skriv and oversetter still have the old key order committed, so the first install on each new machine reorders their settings file. That's harmless: discard it, or commit the new order there
+
 ### 2026-12-09 - #2: repo-settings --apply reports drift it just fixed
 
 - **Status**: Completed on branch `bug/2-apply-stale-recheck` (PR pending review)

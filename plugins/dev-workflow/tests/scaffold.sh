@@ -86,4 +86,7 @@ for f in CLAUDE.md .gitignore .claude/settings.json docs/project_notes/issues.md
   [[ -f $repo/$f ]] || fail "empty repo: missing $f"
 done
 [[ $(head -1 "$repo/CLAUDE.md") == '# empty' ]] || fail "empty repo: CLAUDE.md title"
+# Claude Code's own order, so `claude plugin install` leaves the file as it is.
+[[ $(jq -c keys_unsorted "$repo/.claude/settings.json") == '["enabledPlugins","extraKnownMarketplaces"]' ]] ||
+  fail "empty repo: settings keys in the wrong order: $(jq -c keys_unsorted "$repo/.claude/settings.json")"
 pass "empty repo scaffolded"

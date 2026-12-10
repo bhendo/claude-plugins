@@ -14,15 +14,16 @@ Every change, however small, gets a GitHub issue, a branch in its own worktree, 
 
 ## Adopting a repo
 
-With the `bhendo` marketplace registered (see the [marketplace README](../../README.md)), in the repo:
+Add the `bhendo` marketplace once per machine, then install the plugin in the repo:
 
 ```sh
+claude plugin marketplace add bhendo/claude-plugins
 claude plugin install dev-workflow@bhendo --scope project
 ```
 
 Start a session there and run `/dev-workflow:adopt`. It surveys the repo, shows a plan, and asks before changing GitHub settings. For an existing repo, the adoption itself goes through an issue and a PR.
 
-Adoption commits `.claude/settings.json` with the marketplace and `enabledPlugins`, so the plugin is on only in repos that adopt it. On a new machine, a clone still needs the `claude plugin install` line above: enabling a plugin in project settings doesn't install it.
+Adoption commits `.claude/settings.json` with the marketplace and `enabledPlugins`, so the plugin is on only in repos that adopt it. On a new machine, a clone still needs both lines above: project settings that declare the marketplace and enable the plugin neither add the one nor install the other. Without the marketplace, the install fails with `Plugin "dev-workflow" not found in marketplace "bhendo"`.
 
 ## What lives where
 
