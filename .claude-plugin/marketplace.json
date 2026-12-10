@@ -11,6 +11,11 @@
       "name": "dev-workflow",
       "source": "./plugins/dev-workflow",
       "description": "An issue-to-PR delivery loop for GitHub repos: /dev-workflow:adopt sets a repo up, /dev-workflow:deliver runs each change through it, and /dev-workflow:polish-branch tidies a branch before its PR."
+    },
+    {
+      "name": "copy-as-html",
+      "source": "./plugins/copy-as-html",
+      "description": "Puts tables, lists and other formatted content on the macOS clipboard as HTML, so they paste into rich-text editors with their structure instead of as markdown pipes."
     }
   ]
 }

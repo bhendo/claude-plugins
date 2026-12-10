@@ -20,6 +20,10 @@ plugins/dev-workflow/
   skills/deliver/                     # the loop for one change
   skills/polish-branch/               # simplify + squash before a PR
   tests/                              # scaffold.sh on throwaway repos; repo-settings.sh on a fake gh
+plugins/copy-as-html/
+  skills/copy-as-html/                # put formatted content on the macOS clipboard as HTML
+    scripts/copy-html.sh              # osascript (JXA) write of public.html + plain text
+  tests/                              # copy-html.sh on a private named pasteboard, never the clipboard
 ```
 
 ## Commands

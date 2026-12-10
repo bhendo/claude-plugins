@@ -4,6 +4,13 @@ Entry format: `### YYYY-MM-DD - #<issue>: <title>`, then **Status**, **Descripti
 
 ## Entries
 
+### 2026-12-10 - #6: Add a copy-as-html plugin
+
+- **Status**: Completed on branch `feature/6-copy-as-html-plugin` (PR pending review)
+- **Description**: A loose user-level skill became the `copy-as-html` plugin: the skill, `scripts/copy-html.sh` (osascript/JXA, no dependencies) and its tests, a marketplace entry, and a README row
+- **URL**: https://github.com/bhendo/claude-plugins/issues/6
+- **Notes**: The skill's `uv run --with pyobjc` snippet gave way to the JXA route it listed as a fallback, which needs nothing beyond macOS and keeps scripts bash. The issue asked for a stubbed `osascript`; the tests instead run the real script against a private named pasteboard (`COPY_HTML_PASTEBOARD`), which covers the JXA code without touching the clipboard. The default path, the real clipboard, isn't covered by `make test`. The script takes a file only, no stdin, and checks it with `grep`: a first draft read it into a bash variable and stripped whitespace, which took tens of seconds on a 100-row table in bash 3.2 (see key_facts.md); a timed 100-row case guards against that. Tried with `--plugin-dir` in a headless session: the skill ran the script without a permission prompt and the pasteboard held `public.html`. The skill text no longer names any one user's editor
+
 ### 2026-12-10 - #4: Installing in an adopted repo fails until the marketplace is added, and rewrites settings.json
 
 - **Status**: Completed on branch `bug/4-install-needs-marketplace` (PR pending review)
