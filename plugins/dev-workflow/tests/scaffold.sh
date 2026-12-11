@@ -6,7 +6,7 @@ set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 scaffold=$here/skills/adopt/scripts/scaffold.sh
 block=$here/skills/adopt/templates/claude-md-block.md
-plugin_skill=$here/skills/polish-branch
+plugin_skill=$here/skills/deliver
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -45,9 +45,10 @@ grep -qxF '.claude/worktrees' "$repo/.gitignore" && fail ".gitignore re-added .c
 grep -qxF 'node_modules' "$repo/.gitignore" || fail ".gitignore lost its last line"
 pass ".gitignore entries added once"
 
-for f in bugs decisions key_facts issues; do
-  [[ -f $repo/docs/project_notes/$f.md ]] || fail "missing docs/project_notes/$f.md"
-done
+# No work log or bug log: the PR body is the record of a change.
+[[ $(ls "$repo/docs/project_notes") == $'decisions.md\nkey_facts.md' ]] ||
+  fail "expected only decisions.md and key_facts.md: $(ls "$repo/docs/project_notes")"
+grep -q 'no longer part of dev-workflow' <<<"$out" && fail "noted retired files in a repo that has none"
 pass "project notes created"
 
 [[ $(grep -c '^<!-- dev-workflow:begin' "$repo/CLAUDE.md") == 1 ]] || fail "expected one begin marker"
@@ -55,11 +56,22 @@ diff <(managed_block "$repo/CLAUDE.md") "$block" >/dev/null || fail "appended bl
 grep -q 'identical to the plugin' <<<"$out" || fail "did not note the identical skill copy"
 pass "block appended, skill copy noted"
 
+# A repo adopted under an earlier version still has the work log, the bug log
+# and its own polish-branch skill. A re-run names them and leaves them alone.
+retired=(docs/project_notes/issues.md docs/project_notes/bugs.md .claude/skills/polish-branch)
+printf '# Issues / Work Log\n' >"$repo/${retired[0]}"
+printf '# Bug Log\n' >"$repo/${retired[1]}"
+mkdir "$repo/${retired[2]}" && printf '# Polish Branch\n' >"$repo/${retired[2]}/SKILL.md"
+
 before=$(tree_sum "$repo")
 out=$("$scaffold" "$repo")
 grep -q 'nothing to change' <<<"$out" || fail "re-run reported changes: $out"
 [[ $(tree_sum "$repo") == "$before" ]] || fail "re-run changed files"
 pass "re-run changes nothing"
+for path in "${retired[@]}"; do
+  grep -qF "note: $path is no longer part of dev-workflow" <<<"$out" || fail "did not note the retired $path: $out"
+done
+pass "retired files noted and left alone"
 
 # A hand edit inside the block is replaced; text after the block survives.
 printf '\n## Workflow Specifics\n\n%s\n' "$gate_line" >>"$repo/CLAUDE.md"
@@ -82,7 +94,7 @@ pass "markers out of order refused"
 # An empty repo gets everything.
 repo=$(new_repo empty)
 "$scaffold" "$repo" >/dev/null
-for f in CLAUDE.md .gitignore .claude/settings.json docs/project_notes/issues.md; do
+for f in CLAUDE.md .gitignore .claude/settings.json docs/project_notes/key_facts.md; do
   [[ -f $repo/$f ]] || fail "empty repo: missing $f"
 done
 [[ $(head -1 "$repo/CLAUDE.md") == '# empty' ]] || fail "empty repo: CLAUDE.md title"

@@ -1,6 +1,6 @@
 ---
 name: deliver
-description: Run one change through the dev-workflow delivery loop (issue, worktree branch, gate, polish, work log, PR). Use when starting any change in a repo whose CLAUDE.md has the dev-workflow block, however small (a bug fix, feature, refactor, docs or config change), and to resume a change already in flight.
+description: Run one change through the dev-workflow delivery loop (issue, worktree branch, project notes, simplify, gate, PR). Use when starting any change in a repo whose CLAUDE.md has the dev-workflow block, however small (a bug fix, feature, refactor, docs or config change), and to resume a change already in flight.
 argument-hint: "[issue number | what to change]"
 ---
 
@@ -36,32 +36,35 @@ Check `docs/project_notes/decisions.md` for ADRs the change touches. A change wi
 
 ## 4. Implement
 
-- Search `docs/project_notes/bugs.md` and `key_facts.md` for the area first
+- Search `docs/project_notes/key_facts.md` for the area first. For earlier work on it, search the history: `git log --first-parent main --grep '<keyword>'` reads the PR bodies
 - A bug fix comes with a regression test that fails without the fix; a feature comes with tests of its behavior. Where Workflow Specifics says the project has no tests yet, record what you checked by hand instead
-- Commit in logical steps: `<type>: <what changed> (#<n>)`
+- Commit in logical steps: `<type>: <what changed> (#<n>)`. Fold a correction into the commit it corrects (`git commit --amend`, or `git commit --fixup <sha>` and `git rebase --autosquash origin/main`), so the branch reads as its steps and needs no squash at the end
 
-## 5. Gate
+## 5. Project notes
 
-Run the gate from Workflow Specifics (`make check` by convention) and fix until it passes. Never skip or weaken a check to get through. If a check itself is wrong, fix it in its own commit and say why.
+`docs/project_notes/` says what is true of the project now, so a change touches it only when it changes that. Commit a note with the change it belongs to:
 
-## 6. Project notes
+- **key_facts.md**: add what took effort to find out, under its area's heading. For a fixed bug that's the lesson that stops the next one, not the story of this one
+- **decisions.md**: a decision with trade-offs gets a new ADR, numbered after the highest
+- **What the change made wrong**: correct or delete the fact, add `superseded by ADR-NNN` to the heading of an ADR the change replaces, and delete design docs in `docs/plans/` for a design that's gone. Git keeps what you delete
 
-Update `docs/project_notes/` in the format each file already uses, and commit it as `docs(project-notes): log #<n> <topic>`:
+There is no work log to write. The PR body is the record (step 8).
 
-- **issues.md**, always: an entry at the top of *Entries* (replacing "None yet."), with status ``Completed on branch `<branch>` (PR pending review)``, the issue URL, and notes a reviewer needs: choices made, what wasn't done, what was verified
-- **bugs.md** for a fixed bug: issue, root cause, solution, prevention
-- **decisions.md** for a decision with trade-offs: a new ADR, numbered after the highest
-- **key_facts.md** for anything that took effort to find out
+## 6. Simplify and gate
 
-## 7. Polish and push
+1. Run `/simplify` over the branch's changes and commit what it fixes
+2. Run the gate from Workflow Specifics (`make check` by convention) and fix until it passes. Never skip or weaken a check to get through. If a check itself is wrong, fix it in its own commit and say why
 
-1. Run `/dev-workflow:polish-branch`. It simplifies the code, then squashes the branch into logical commits once the user approves the grouping
-2. `git fetch origin && git rebase origin/main`. If `main` moved, run the gate again
-3. Push: `git push -u origin <branch>` the first time, `git push --force-with-lease` after any rewrite
+The gate comes last: change anything after it passes, and it runs again.
+
+## 7. Push
+
+1. `git fetch origin && git rebase origin/main`. If `main` moved, run the gate again, and if `main` gained an ADR, renumber yours after it
+2. Push: `git push -u origin <branch>` the first time, `git push --force-with-lease` after any rewrite
 
 ## 8. Pull request
 
-`gh pr create --title "<type>: <what changed> (#<n>)"`. The title becomes the merge commit's subject and the body its message, so write both for `git log`: what changed and why, `Closes #<n>`, and how it was tested.
+`gh pr create --title "<type>: <what changed> (#<n>)"`. The title becomes the merge commit's subject and the body its message, and nothing else logs the change, so write both for `git log`: what changed and why, what was decided or left out, `Closes #<n>`, and how it was tested.
 
 Then stop. Report the PR URL; the PR waits for review. Review fixes go on the same branch: commit, pass the gate, push (`--force-with-lease` after a rebase).
 

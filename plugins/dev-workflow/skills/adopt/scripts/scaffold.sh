@@ -12,6 +12,9 @@ PLUGIN=dev-workflow
 BEGIN='<!-- dev-workflow:begin'
 END='<!-- dev-workflow:end'
 GITIGNORE=(.claude/worktrees .claude/settings.local.json CLAUDE.local.md)
+# What an earlier dev-workflow used and this one doesn't: the work log, the bug
+# log, and a project copy of the polish-branch skill.
+RETIRED=(docs/project_notes/issues.md docs/project_notes/bugs.md .claude/skills/polish-branch)
 
 skill_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 plugin_root=$(cd "$skill_dir/../.." && pwd)
@@ -115,6 +118,13 @@ for dir in "$plugin_root"/skills/*/; do
     else
       note ".claude/skills/$name differs from the plugin's $PLUGIN:$name"
     fi
+  fi
+done
+
+# Removing these is the maintainer's call: only say they're there.
+for path in "${RETIRED[@]}"; do
+  if [[ -e $path ]]; then
+    note "$path is no longer part of dev-workflow"
   fi
 done
 
