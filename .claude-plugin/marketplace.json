@@ -10,7 +10,7 @@
     {
       "name": "dev-workflow",
       "source": "./plugins/dev-workflow",
-      "description": "An issue-to-PR delivery loop for GitHub repos: /dev-workflow:adopt sets a repo up, /dev-workflow:deliver runs each change through it, and /dev-workflow:polish-branch tidies a branch before its PR."
+      "description": "An issue-to-PR delivery loop for GitHub repos: /dev-workflow:adopt sets a repo up, and /dev-workflow:deliver runs each change through it."
     },
     {
       "name": "copy-as-html",
